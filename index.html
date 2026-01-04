@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Pro Modern</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            background-image: radial-gradient(at 0% 0%, rgba(30, 58, 138, 0.5) 0, transparent 50%), 
+                              radial-gradient(at 100% 100%, rgba(136, 19, 55, 0.3) 0, transparent 50%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Glassmorphism Effect */
+        .glass-container {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            width: 100%;
+            max-width: 380px;
+            transition: all 0.3s ease;
+        }
+
+        /* Button Styling */
+        .calc-btn {
+            transition: all 0.1s ease-in-out;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border-radius: 1.25rem;
+            height: 4.5rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.92);
+            filter: brightness(1.4);
+        }
+
+        .num-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: #f8fafc;
+        }
+
+        .num-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .op-btn {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .special-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+        }
+
+        .equal-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.5);
+        }
+
+        /* Display Styling */
+        .display-screen {
+            height: 180px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        /* History Tab */
+        .history-tab {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease-in-out;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .history-tab.active {
+            max-height: 160px;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .history-tab::-webkit-scrollbar { width: 4px; }
+        .history-tab::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="glass-container rounded-[3rem] overflow-hidden m-4">
+        <!-- Panel Riwayat Perhitungan -->
+        <div id="historySection" class="history-tab text-slate-400 text-xs">
+            <div class="flex justify-between mb-2 border-b border-white/5 pb-1">
+                <span class="font-bold tracking-widest uppercase opacity-60">Riwayat Perhitungan</span>
+                <button onclick="clearHistory()" class="text-blue-400 hover:text-blue-300">Hapus</button>
+            </div>
+            <div id="historyContent" class="space-y-1">
+                <!-- Data riwayat akan muncul di sini -->
+            </div>
+        </div>
+
+        <!-- Layar Tampilan Utama -->
+        <div class="display-screen cursor-pointer" onclick="toggleHistory()" title="Klik untuk lihat riwayat">
+            <div id="topText" class="text-slate-500 text-lg mb-1 h-7 overflow-hidden"></div>
+            <div id="mainText" class="text-white text-6xl font-light tracking-tight truncate">0</div>
+        </div>
+
+        <!-- Tombol Kontrol -->
+        <div class="p-6 grid grid-cols-4 gap-3">
+            <!-- Baris 1 -->
+            <button onclick="clearDisplay()" class="calc-btn special-btn font-semibold">AC</button>
+            <button onclick="toggleSign()" class="calc-btn special-btn">+/-</button>
+            <button onclick="handlePercent()" class="calc-btn special-btn">%</button>
+            <button onclick="appendOperator('/')" class="calc-btn op-btn">÷</button>
+
+            <!-- Baris 2 -->
+            <button onclick="appendNumber('7')" class="calc-btn num-btn">7</button>
+            <button onclick="appendNumber('8')" class="calc-btn num-btn">8</button>
+            <button onclick="appendNumber('9')" class="calc-btn num-btn">9</button>
+            <button onclick="appendOperator('*')" class="calc-btn op-btn">×</button>
+
+            <!-- Baris 3 -->
+            <button onclick="appendNumber('4')" class="calc-btn num-btn">4</button>
+            <button onclick="appendNumber('5')" class="calc-btn num-btn">5</button>
+            <button onclick="appendNumber('6')" class="calc-btn num-btn">6</button>
+            <button onclick="appendOperator('-')" class="calc-btn op-btn">−</button>
+
+            <!-- Baris 4 -->
+            <button onclick="appendNumber('1')" class="calc-btn num-btn">1</button>
+            <button onclick="appendNumber('2')" class="calc-btn num-btn">2</button>
+            <button onclick="appendNumber('3')" class="calc-btn num-btn">3</button>
+            <button onclick="appendOperator('+')" class="calc-btn op-btn">+</button>
+
+            <!-- Baris 5 -->
+            <button onclick="appendNumber('0')" class="calc-btn num-btn">0</button>
+            <button onclick="appendNumber('.')" class="calc-btn num-btn">,</button>
+            <button onclick="calculate()" class="calc-btn equal-btn col-span-2">=</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let previousValue = '';
+        let operator = null;
+        let shouldReset = false;
+        let logs = [];
+
+        const mainDisplay = document.getElementById('mainText');
+        const topDisplay = document.getElementById('topText');
+        const historyContent = document.getElementById('historyContent');
+        const historySection = document.getElementById('historySection');
+
+        // Memperbarui tampilan layar
+        function updateDisplay() {
+            mainDisplay.textContent = currentInput.replace('.', ',');
+            topDisplay.textContent = previousValue;
+            
+            // Pengaturan ukuran font otomatis agar tidak pecah
+            if (currentInput.length > 9) {
+                mainDisplay.className = "text-white text-3xl font-light tracking-tight truncate";
+            } else if (currentInput.length > 7) {
+                mainDisplay.className = "text-white text-4xl font-light tracking-tight truncate";
+            } else {
+                mainDisplay.className = "text-white text-6xl font-light tracking-tight truncate";
+            }
+        }
+
+        // Input angka
+        function appendNumber(num) {
+            if (currentInput === '0' || shouldReset) {
+                currentInput = (num === '.' ? '0.' : num);
+                shouldReset = false;
+            } else {
+                if (num === '.' && currentInput.includes('.')) return;
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        // Reset kalkulator
+        function clearDisplay() {
+            currentInput = '0';
+            previousValue = '';
+            operator = null;
+            shouldReset = false;
+            updateDisplay();
+        }
+
+        // Mengubah tanda positif/negatif
+        function toggleSign() {
+            if (currentInput === '0') return;
+            currentInput = (parseFloat(currentInput) * -1).toString();
+            updateDisplay();
+        }
+
+        // Menghitung persentase
+        function handlePercent() {
+            currentInput = (parseFloat(currentInput) / 100).toString();
+            updateDisplay();
+        }
+
+        // Input operator
+        function appendOperator(op) {
+            if (operator !== null && !shouldReset) calculate();
+            previousValue = `${currentInput} ${op}`;
+            operator = op;
+            shouldReset = true;
+            updateDisplay();
+        }
+
+        // Logika perhitungan utama
+        function calculate() {
+            if (operator === null || shouldReset) return;
+            
+            const a = parseFloat(previousValue);
+            const b = parseFloat(currentInput);
+            let result;
+
+            switch (operator) {
+                case '+': result = a + b; break;
+                case '-': result = a - b; break;
+                case '*': result = a * b; break;
+                case '/': 
+                    if (b === 0) {
+                        currentInput = 'Error';
+                        updateDisplay();
+                        setTimeout(clearDisplay, 1500);
+                        return;
+                    }
+                    result = a / b; 
+                    break;
+                default: return;
+            }
+
+            // Memperbaiki masalah desimal pada JavaScript (floating point)
+            result = Math.round(result * 100000000) / 100000000;
+
+            // Tambahkan ke riwayat
+            const logEntry = `${previousValue} ${currentInput} = ${result}`;
+            logs.unshift(logEntry);
+            if (logs.length > 10) logs.pop();
+            renderLogs();
+
+            currentInput = result.toString();
+            previousValue = '';
+            operator = null;
+            shouldReset = true;
+            updateDisplay();
+        }
+
+        // Menampilkan daftar riwayat
+        function renderLogs() {
+            historyContent.innerHTML = logs.map(l => `<div class="py-1 border-b border-white/5 last:border-0">${l}</div>`).join('');
+        }
+
+        // Menghapus riwayat
+        function clearHistory() {
+            logs = [];
+            renderLogs();
+        }
+
+        // Membuka/tutup panel riwayat
+        function toggleHistory() {
+            historySection.classList.toggle('active');
+        }
+
+        // Dukungan input keyboard
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            if (e.key === '.' || e.key === ',') appendNumber('.');
+            if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(); }
+            if (e.key === '+') appendOperator('+');
+            if (e.key === '-') appendOperator('-');
+            if (e.key === '*') appendOperator('*');
+            if (e.key === '/') appendOperator('/');
+            if (e.key === 'Backspace') {
+                if (currentInput.length > 1) {
+                    currentInput = currentInput.slice(0, -1);
+                } else {
+                    currentInput = '0';
+                }
+                updateDisplay();
+            }
+            if (e.key === 'Escape') clearDisplay();
+        });
+    </script>
+</body>
+</html>
